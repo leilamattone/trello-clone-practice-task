@@ -8,12 +8,13 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
+  id        String    @id @default(cuid())
+  email     String    @unique
   password  String
   name      String
   boards    Board[]
-  createdAt DateTime @default(now())
+  comments  Comment[]
+  createdAt DateTime  @default(now())
 }
 
 model Board {
@@ -36,16 +37,24 @@ model List {
   createdAt DateTime @default(now())
 }
 
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
 model Card {
   id          String      @id @default(cuid())
   title       String
   description String?
   position    Float
   dueDate     DateTime?
+  difficulty  Difficulty?
   list        List        @relation(fields: [listId], references: [id], onDelete: Cascade)
   listId      String
   labels      Label[]
   checklists  Checklist[]
+  comments    Comment[]
   createdAt   DateTime    @default(now())
 }
 
@@ -71,4 +80,14 @@ model ChecklistItem {
   checked     Boolean   @default(false)
   checklist   Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
   checklistId String
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  text      String
+  createdAt DateTime @default(now())
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  cardId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
 }

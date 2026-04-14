@@ -82,13 +82,24 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
           <div
             ref={provided.innerRef}
             {...provided.draggableProps}
-            className={`bg-gray-100 rounded-xl w-72 flex-shrink-0 flex flex-col max-h-full shadow-sm
-              ${snapshot.isDragging ? 'shadow-xl rotate-1' : ''}`}
+            className="w-72 flex-shrink-0 flex flex-col max-h-full rounded-xl"
+            style={{
+              ...provided.draggableProps.style,
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              boxShadow: snapshot.isDragging
+                ? '0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,102,241,0.3)'
+                : '0 2px 12px rgba(0,0,0,0.2)',
+              transform: snapshot.isDragging
+                ? `${provided.draggableProps.style?.transform} rotate(1.5deg)`
+                : provided.draggableProps.style?.transform,
+            }}
           >
             {/* List header */}
             <div
               {...provided.dragHandleProps}
-              className="flex items-center justify-between px-3 py-2.5 cursor-grab"
+              className="flex items-center justify-between px-3 py-2.5 rounded-t-xl cursor-grab active:cursor-grabbing"
+              style={{ background: 'var(--bg-s2)', borderBottom: '1px solid var(--border-subtle)' }}
             >
               {editingTitle ? (
                 <input
@@ -99,17 +110,22 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
                   onBlur={saveTitle}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') saveTitle();
-                    if (e.key === 'Escape') {
-                      setTitle(list.title);
-                      setEditingTitle(false);
-                    }
+                    if (e.key === 'Escape') { setTitle(list.title); setEditingTitle(false); }
                   }}
-                  className="flex-1 font-semibold text-sm border-2 border-blue-400 rounded px-1.5 py-0.5 outline-none bg-white"
+                  className="flex-1 font-semibold text-sm rounded px-1.5 py-0.5 outline-none"
+                  style={{
+                    background: 'var(--input-bg)',
+                    border: '1px solid rgba(99,102,241,0.5)',
+                    boxShadow: '0 0 0 2px rgba(99,102,241,0.12)',
+                    color: 'var(--text-primary)',
+                  }}
                 />
               ) : (
                 <h3
                   onClick={() => setEditingTitle(true)}
-                  className="flex-1 font-semibold text-sm text-gray-800 cursor-pointer hover:bg-gray-200 rounded px-1.5 py-0.5 truncate"
+                  className="flex-1 font-semibold text-sm cursor-pointer rounded px-1.5 py-0.5 truncate
+                    hover:bg-white/[0.05] transition-colors"
+                  style={{ color: 'var(--text-soft)' }}
                 >
                   {list.title}
                 </h3>
@@ -117,28 +133,34 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
 
               <button
                 onClick={handleDeleteList}
-                className="ml-2 text-gray-400 hover:text-red-500 transition-colors p-1 rounded hover:bg-gray-200"
+                className="ml-2 p-1 rounded transition-colors hover:bg-red-500/10"
+                style={{ color: 'var(--text-muted)' }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = '#f87171'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; }}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  />
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>
               </button>
             </div>
 
-            {/* Cards */}
+            {/* Cards droppable */}
             <Droppable droppableId={list.id} type="CARD">
               {(droppableProvided, droppableSnapshot) => (
                 <div
                   ref={droppableProvided.innerRef}
                   {...droppableProvided.droppableProps}
-                  className={`flex-1 overflow-y-auto px-2 pb-1 min-h-[4px] transition-colors rounded-lg mx-1 ${
-                    droppableSnapshot.isDraggingOver ? 'bg-blue-50' : ''
-                  }`}
+                  className="flex-1 overflow-y-auto px-2 pt-2 pb-1 min-h-[8px] transition-colors mx-0.5 rounded-lg"
+                  style={{
+                    background: droppableSnapshot.isDraggingOver
+                      ? 'var(--drag-over-bg)'
+                      : 'transparent',
+                    outline: droppableSnapshot.isDraggingOver
+                      ? '1px solid var(--drag-over-border)'
+                      : '1px solid transparent',
+                    outlineOffset: '-4px',
+                  }}
                 >
                   {(list.cards || []).map((card, cardIndex) => (
                     <CardTile
@@ -162,34 +184,35 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
                     value={newCardTitle}
                     onChange={(e) => setNewCardTitle(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleAddCard();
-                      }
-                      if (e.key === 'Escape') {
-                        setAddingCard(false);
-                        setNewCardTitle('');
-                      }
+                      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAddCard(); }
+                      if (e.key === 'Escape') { setAddingCard(false); setNewCardTitle(''); }
                     }}
-                    placeholder="Enter a title for this card..."
+                    placeholder="Enter a title for this card…"
                     rows={2}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-400 resize-none shadow-sm"
+                    className="w-full rounded-lg px-3 py-2 text-sm outline-none resize-none"
+                    style={{
+                      background: 'var(--input-bg)',
+                      border: '1px solid rgba(99,102,241,0.45)',
+                      boxShadow: '0 0 0 3px rgba(99,102,241,0.1)',
+                      color: 'var(--text-primary)',
+                    }}
                   />
                   <div className="flex gap-2 mt-1.5">
                     <button
                       onClick={handleAddCard}
-                      className="bg-blue-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition-colors"
+                      className="px-3 py-1.5 rounded-lg text-sm font-semibold text-white transition-all"
+                      style={{ background: 'linear-gradient(135deg, #4f46e5, #0891b2)' }}
                     >
                       Add card
                     </button>
                     <button
-                      onClick={() => {
-                        setAddingCard(false);
-                        setNewCardTitle('');
-                      }}
-                      className="text-gray-500 hover:text-gray-700 p-1.5"
+                      onClick={() => { setAddingCard(false); setNewCardTitle(''); }}
+                      className="p-1.5 transition-colors"
+                      style={{ color: 'var(--text-muted)' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-secondary)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; }}
                     >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     </button>
@@ -198,9 +221,18 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
               ) : (
                 <button
                   onClick={() => setAddingCard(true)}
-                  className="w-full text-left text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-lg px-3 py-2 transition-colors flex items-center gap-1"
+                  className="w-full text-left text-sm rounded-lg px-3 py-2 flex items-center gap-1.5 transition-all"
+                  style={{ color: 'var(--text-muted)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(99,102,241,0.07)';
+                    e.currentTarget.style.color = '#a5b4fc';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'transparent';
+                    e.currentTarget.style.color = 'var(--text-muted)';
+                  }}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
                   Add a card

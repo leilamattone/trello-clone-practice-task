@@ -9,6 +9,7 @@ const updateCardSchema = z.object({
   title: z.string().min(1).optional(),
   description: z.string().nullable().optional(),
   dueDate: z.string().nullable().optional(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).nullable().optional(),
   listId: z.string().optional(),
   position: z.number().optional(),
 });
